@@ -227,11 +227,12 @@ function viewFor(p){
     you: p ? { id:p.id, name:p.name, alive:p.alive, word:p.role==="white"?null:p.word, isWhite:p.role==="white", hasRole:!!p.role } : null,
     players: G.players.map(q=>({
       id:q.id, name:q.name, alive:q.alive, connected:q.connected, isHost:!!q.isHost,
-      role:(over||(!q.alive&&q.role))?q.role:null, word:(over||(!q.alive&&q.role))?q.word:null
+      role:(over||(!q.alive&&q.role))?q.role:null, word:over?q.word:null
     })),
     current: G.phase==="describe" ? G.order[G.turn] : null,
     clues:G.clues, voted:Object.keys(G.votes), myVote: p ? (G.votes[p.id]||null) : null,
-    candidates:G.candidates, tieRound:G.tieRound, lastResult:G.lastResult,
+    candidates:G.candidates, tieRound:G.tieRound,
+    lastResult:G.lastResult?{pid:G.lastResult.pid,name:G.lastResult.name,role:G.lastResult.role,random:G.lastResult.random,tally:G.lastResult.tally}:null,
     winner:G.winner, winReason:G.winReason, guessBy:G.guess?G.guess.pid:null,
     civilWord: over?G.civilWord:null, ucWord: over?G.ucWord:null,
     reveal: G.reveal ? { shown:G.reveal.votes.slice(0,G.reveal.step), total:G.reveal.votes.length, step:G.reveal.step } : null,
@@ -833,7 +834,8 @@ function actionHtml(v){
     let html="";
     if(r){
       html+=`<div class="card"><div class="banner">${esc(r.name)} est éliminé(e) !</div>
-        <p class="center">C'était <b>${esc(ROLE[r.role])}</b>${r.role!=="white"?` (mot : <b>${esc(r.word)}</b>)`:""}</p>
+        <p class="center">C'était <b>${esc(ROLE[r.role])}</b></p>
+        <p class="muted center">Les mots restent secrets jusqu'à la fin de la partie.</p>
         <p class="muted center">Votes : ${r.tally.map(t=>esc(t.name)+" ("+t.n+")").join(" • ")}${r.random?" — égalité, tirage au sort":""}</p></div>`;
     }
     if(v.phase==="mrwhite"){
